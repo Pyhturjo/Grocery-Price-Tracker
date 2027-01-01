@@ -29,7 +29,7 @@ def database():
 
 @pytest.fixture(autouse=True)
 def empty_tables(database):
-    tables = ", ".join(Base.metadata.tables)
+    tables = ", ".join(name for name in Base.metadata.tables if name != "places")
     with engine.begin() as connection:
         connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 

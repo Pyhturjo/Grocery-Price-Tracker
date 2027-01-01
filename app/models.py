@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     Index,
     MetaData,
@@ -87,6 +88,19 @@ Index(
 )
 
 
+class Place(Base):
+    """A German town or village. Big cities have one row for every postcode."""
+
+    __tablename__ = "places"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    postcode: Mapped[str] = mapped_column(String(5), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    district: Mapped[str] = mapped_column(String(100))
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+
+
 class Product(Base):
     __tablename__ = "products"
     __table_args__ = (CheckConstraint("size > 0", name="size_positive"),)
@@ -122,7 +136,10 @@ class Receipt(Base):
 
     shop: Mapped[Shop] = relationship()
     items: Mapped[list["Price"]] = relationship(
-        cascade="all, delete-orphan", passive_deletes=True, order_by="Price.id"
+        back_populates="receipt",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Price.id",
     )
 
 
@@ -154,6 +171,7 @@ class Price(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 3))
 
+    receipt: Mapped[Receipt] = relationship(back_populates="items")
     product: Mapped[Product | None] = relationship()
 
     @property
