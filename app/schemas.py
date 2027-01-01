@@ -153,3 +153,34 @@ class ReceiptOut(BaseModel):
     total: Decimal
     status: ReceiptStatus
     items: list[ItemOut]
+
+
+class HistoryPoint(BaseModel):
+    date: dt.date
+    shop: ShopOut
+    price: Decimal
+
+
+class PriceHistory(BaseModel):
+    product: ProductOut
+    points: list[HistoryPoint]
+
+
+class Location(BaseModel):
+    name: str
+    district: str
+
+
+class Offer(BaseModel):
+    shop: ShopOut
+    distance_km: float | None
+    product: ProductOut
+    price: Decimal
+    unit_price: Decimal
+    per: Unit
+    date: dt.date
+
+
+class CheapestShops(BaseModel):
+    near: Location | None
+    offers: list[Offer]
