@@ -2,9 +2,25 @@
 
 Save your grocery receipts, see how prices change and find the cheapest shop near you. Made for students and families in Germany.
 
-Work in progress. The API can save receipts, search products, show price history and find the cheapest shop near a postcode or city. The web pages come next.
+- Search a product and see which shop near your postcode or city sells it cheapest
+- Compare packs of different sizes by their price per kg, litre or piece
+- See how the price changed over time
+- Type in your receipts, correct them or delete them
+- Use it in German or English
 
-## Run it locally
+Not finished yet: reading receipts from a photo, matching products that shops name differently, comparing a whole shopping list, and price alerts.
+
+Built with Python, FastAPI, SQLAlchemy, Alembic and PostgreSQL. The web pages are plain HTML, CSS and JavaScript.
+
+## Run it with Docker
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8000.
+
+## Run it without Docker
 
 You need Python 3.13 and PostgreSQL.
 
@@ -31,7 +47,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs to try the API.
+Open http://localhost:8000. The API is described at http://localhost:8000/api/docs.
 
 ## Tests
 
@@ -40,6 +56,30 @@ pytest
 ```
 
 The tests empty the database in `TEST_DATABASE_URL`, so don't point it at real data.
+
+## Folders
+
+```
+app/            the server: tables, checks, API and price rules
+app/data/       German postcodes
+migrations/     changes to the database tables
+web/            the web pages
+web/style.css   colours, font and spacing for all pages
+web/js/text.js  all words on the site, in English and German
+tests/
+```
+
+## Put it online
+
+The free plans of three services are enough to start:
+
+1. **Neon** for the database. Create a project in Frankfurt and copy the connection string.
+2. **Render** for the server. Create a Blueprint from this repository and paste the connection string as `DATABASE_URL`.
+3. **Netlify** for the web pages. First put your Render address into `netlify.toml`, then import this repository.
+
+Render's free server sleeps after 15 quiet minutes, so the first visit after a break takes about a minute.
+
+Before opening it to everyone, fill in the marked gaps in `web/privacy.html`.
 
 ## How receipts work
 
@@ -53,4 +93,4 @@ The tests empty the database in `TEST_DATABASE_URL`, so don't point it at real d
 - Each shop counts with its newest price from the last 90 days. Coupons are left out.
 - Distances are straight lines between the middle of two postcode areas, so they are approximate. In a few cities, such as Stuttgart, many postcodes share one position in the data.
 
-Postcode data: [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [zauberware](https://github.com/zauberware/postal-codes-json-xml-csv). Reduced to the columns used here.
+Postcode data: [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [zauberware](https://github.com/zauberware/postal-codes-json-xml-csv). Reduced to the columns used here. Font: [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License.
