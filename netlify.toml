@@ -1,0 +1,17 @@
+[build]
+  publish = "web"
+
+# The browser only talks to Netlify, which passes /api on to the server.
+# Put the address of the Render service here before going live.
+[[redirects]]
+  from = "/api/*"
+  to = "https://render-address-goes-here.invalid/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: grocery-price-tracker
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL # the connection string from Neon
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
