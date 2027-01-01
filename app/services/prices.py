@@ -34,6 +34,10 @@ def unit_price(price: Decimal, size: Decimal, unit: Unit) -> Decimal:
     return price * BASE_UNITS[unit][1] / size
 
 
+def to_cents(price: Decimal) -> Decimal:
+    return price.quantize(CENT, ROUND_HALF_UP)
+
+
 def days_ago(days: int) -> dt.date:
     return dt.datetime.now(GERMANY).date() - dt.timedelta(days=days)
 
@@ -58,6 +62,15 @@ def matches_search(search: str) -> ColumnElement[bool]:
     )
 
 
+def any_size_of(product: Product) -> ColumnElement[bool]:
+    base_unit = BASE_UNITS[product.unit][0]
+    return and_(
+        func.lower(Product.name) == func.lower(product.name),
+        func.lower(Product.brand) == func.lower(product.brand),
+        Product.unit.in_(u for u, (base, _) in BASE_UNITS.items() if base == base_unit),
+    )
+
+
 @dataclass
 class Area:
     center: Center
@@ -71,20 +84,22 @@ def price_history(
     shop_id: int | None,
     area: Area | None,
 ) -> list[HistoryPoint]:
+    """Every price paid for the product, in all sizes."""
     query = (
-        select(Receipt.date, Price.price, Shop)
+        select(Receipt.date, Price.price, Shop, Product.size, Product.unit)
         .select_from(Price)
+        .join(Price.product)
         .join(Price.receipt)
         .join(Receipt.shop)
         .where(
-            Price.product_id == product.id,
+            any_size_of(product),
             Price.kind == LineKind.product,
             Receipt.status == ReceiptStatus.confirmed,
             Receipt.date >= days_ago(days),
         )
         # The same price on the same day counts once, however many people paid it.
         .distinct()
-        .order_by(Receipt.date, Shop.id, Price.price)
+        .order_by(Receipt.date, Shop.id, Price.price, Product.size, Product.unit)
     )
     if shop_id is not None:
         query = query.where(Shop.id == shop_id)
@@ -94,7 +109,14 @@ def price_history(
             distance_km(area.center, points) <= area.radius_km
         )
     return [
-        HistoryPoint(date=row.date, price=row.price, shop=row.Shop)
+        HistoryPoint(
+            date=row.date,
+            shop=row.Shop,
+            size=row.size,
+            unit=row.unit,
+            price=row.price,
+            unit_price=to_cents(unit_price(row.price, row.size, row.unit)),
+        )
         for row in db.execute(query)
     ]
 
@@ -139,7 +161,7 @@ def newest_offers(
             distance_km=None if row.distance_km is None else round(row.distance_km, 1),
             product=row.Product,
             price=row.price,
-            unit_price=rank(row)[0].quantize(CENT, ROUND_HALF_UP),
+            unit_price=to_cents(rank(row)[0]),
             per=BASE_UNITS[row.Product.unit][0],
             date=row.date,
         )
@@ -158,13 +180,7 @@ def cheapest_shops(
     db: Session, product: Product, days: int, area: Area | None
 ) -> list[Offer]:
     """The best offer of every shop, comparing all sizes of the product."""
-    base_unit = BASE_UNITS[product.unit][0]
-    same_product = and_(
-        func.lower(Product.name) == func.lower(product.name),
-        func.lower(Product.brand) == func.lower(product.brand),
-        Product.unit.in_(u for u, (base, _) in BASE_UNITS.items() if base == base_unit),
-    )
-    offers = newest_offers(db, same_product, days, area)
+    offers = newest_offers(db, any_size_of(product), days, area)
     return first_of_each(offers, lambda offer: offer.shop.id)
 
 

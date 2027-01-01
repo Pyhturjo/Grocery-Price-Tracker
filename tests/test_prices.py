@@ -148,12 +148,27 @@ def test_history_is_in_date_order(client, buy):
     assert [point["price"] for point in points] == ["2.59"]
 
 
+def test_history_compares_all_sizes(client, buy):
+    product = buy("3.50", days_ago=2)
+    buy("2.00", size="500", unit="g")
+    body = client.get(f"/products/{product}/history").json()
+    assert body["per"] == "kg"
+    assert [point["unit_price"] for point in body["points"]] == ["3.50", "4.00"]
+
+
 def test_history_does_not_reveal_buyers(client, ben, buy):
     product = buy("2.49")
     buy("2.49", user=ben)
     points = client.get(f"/products/{product}/history").json()["points"]
     assert len(points) == 1
-    assert set(points[0]) == {"date", "shop", "price"}
+    assert set(points[0]) == {
+        "date",
+        "shop",
+        "size",
+        "unit",
+        "price",
+        "unit_price",
+    }
 
 
 def test_unknown_product(client):

@@ -167,12 +167,16 @@ class Location(BaseModel):
 class HistoryPoint(BaseModel):
     date: dt.date
     shop: ShopOut
+    size: Decimal
+    unit: Unit
     price: Decimal
+    unit_price: Decimal
 
 
 class PriceHistory(BaseModel):
     product: ProductOut
     near: Location | None
+    per: Unit
     points: list[HistoryPoint]
 
 

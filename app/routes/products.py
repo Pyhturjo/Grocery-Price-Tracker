@@ -100,7 +100,12 @@ def history(
 ):
     product = known_product(db, product_id)
     points = prices.price_history(db, product, days, shop_id, area)
-    return {"product": product, "near": location(area), "points": points}
+    return PriceHistory(
+        product=product,
+        near=location(area),
+        per=prices.BASE_UNITS[product.unit][0],
+        points=points,
+    )
 
 
 @router.get("/{product_id}/cheapest", response_model=Offers)
