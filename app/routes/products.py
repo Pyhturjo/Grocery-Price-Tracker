@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query
-from sqlalchemy import or_, select
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from sqlalchemy import select
 
 from app.database import Db
 from app.models import Price, Product
 from app.schemas import (
-    CheapestShops,
     Location,
+    Offers,
     PriceHistory,
     ProductOut,
     text,
@@ -41,6 +41,25 @@ def find_center(db: Db, near: str) -> places.Center:
         raise HTTPException(409, {"message": message, "choices": choices}) from None
 
 
+def search_area(
+    db: Db,
+    near: Annotated[
+        str | None, text(100, min_length=2), Query(description="Postcode or city")
+    ] = None,
+    radius_km: Annotated[float, Query(gt=0, le=100)] = 10,
+) -> prices.Area | None:
+    return prices.Area(find_center(db, near), radius_km) if near else None
+
+
+SearchArea = Annotated[prices.Area | None, Depends(search_area)]
+
+
+def location(area: prices.Area | None) -> Location | None:
+    if area is None:
+        return None
+    return Location(name=area.center.name, district=area.center.district)
+
+
 @router.get("", response_model=list[ProductOut])
 def search_products(
     db: Db,
@@ -48,43 +67,44 @@ def search_products(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ):
     # Leaves out products that are no longer on any receipt, such as fixed typos.
-    query = select(Product).where(
-        select(Price.id).where(Price.product_id == Product.id).exists()
+    on_a_receipt = select(Price.id).where(Price.product_id == Product.id).exists()
+    query = (
+        select(Product)
+        .where(on_a_receipt, prices.matches_search(search))
+        .order_by(Product.name, Product.id)
+        .limit(limit)
     )
-    for word in search.split():
-        query = query.where(
-            or_(
-                Product.name.icontains(word, autoescape=True),
-                Product.brand.icontains(word, autoescape=True),
-            )
-        )
-    return db.scalars(query.order_by(Product.name, Product.id).limit(limit)).all()
+    return db.scalars(query).all()
+
+
+@router.get("/offers", response_model=Offers)
+def overview(
+    db: Db,
+    area: SearchArea,
+    search: Annotated[str, text(100, min_length=0), Query()] = "",
+    days: Days = 90,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+):
+    """The cheapest offer for every product that matches the search."""
+    offers = prices.product_overview(db, search, days, area, limit)
+    return Offers(near=location(area), offers=offers)
 
 
 @router.get("/{product_id}/history", response_model=PriceHistory)
 def history(
     product_id: Id,
     db: Db,
+    area: SearchArea,
     days: Days = 365,
     shop_id: Annotated[int | None, Query(ge=1, le=2**31 - 1)] = None,
 ):
     product = known_product(db, product_id)
-    points = prices.price_history(db, product, days, shop_id)
-    return {"product": product, "points": points}
+    points = prices.price_history(db, product, days, shop_id, area)
+    return {"product": product, "near": location(area), "points": points}
 
 
-@router.get("/{product_id}/cheapest", response_model=CheapestShops)
-def cheapest(
-    product_id: Id,
-    db: Db,
-    near: Annotated[
-        str | None, text(100, min_length=2), Query(description="Postcode or city")
-    ] = None,
-    radius_km: Annotated[float, Query(gt=0, le=100)] = 10,
-    days: Days = 90,
-):
+@router.get("/{product_id}/cheapest", response_model=Offers)
+def cheapest(product_id: Id, db: Db, area: SearchArea, days: Days = 90):
     product = known_product(db, product_id)
-    center = find_center(db, near) if near else None
-    offers = prices.cheapest_shops(db, product, days, center, radius_km)
-    location = Location(name=center.name, district=center.district) if center else None
-    return {"near": location, "offers": offers}
+    offers = prices.cheapest_shops(db, product, days, area)
+    return Offers(near=location(area), offers=offers)

@@ -18,6 +18,7 @@ from sqlalchemy import text
 from app.database import engine
 from app.main import app
 from app.models import Base
+from app.services.auth import login_limit
 
 PASSWORD = "correct horse battery"
 
@@ -34,15 +35,20 @@ def empty_tables(database):
         connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 
 
+@pytest.fixture(autouse=True)
+def no_failed_logins():
+    login_limit.failed.clear()
+
+
 @pytest.fixture
 def client():
-    return TestClient(app)
+    return TestClient(app, base_url="http://testserver/api")
 
 
 @pytest.fixture
 def log_in():
     def _log_in(email: str) -> TestClient:
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://testserver/api")
         account = {"email": email, "password": PASSWORD}
         client.post("/signup", json=account).raise_for_status()
         token = client.post("/login", json=account).json()["access_token"]

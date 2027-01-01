@@ -159,3 +159,27 @@ def test_history_does_not_reveal_buyers(client, ben, buy):
 def test_unknown_product(client):
     assert client.get("/products/1/history").status_code == 404
     assert client.get("/products/1/cheapest").status_code == 404
+
+
+def test_overview_shows_every_product_once(client, anna, buy, receipt):
+    buy("2.00", size="500", unit="g", shop="Edeka")
+    buy("3.50", shop="Rewe")
+    receipt["date"] = str(dt.datetime.now(GERMANY).date())
+    anna.post("/receipts", json=receipt).raise_for_status()
+
+    def overview(**params):
+        body = client.get("/products/offers", params=params).raise_for_status().json()
+        return [(o["product"]["name"], o["unit_price"]) for o in body["offers"]]
+
+    assert overview() == [("Basmatireis", "3.50"), ("Vollmilch", "1.49")]
+    assert overview(search="reis") == [("Basmatireis", "3.50")]
+    assert overview(near="80331") == []
+
+
+def test_history_near_a_place(client, buy):
+    product = buy("2.99", place=BERLIN)
+    buy("1.99", place=MUNICH)
+    url = f"/products/{product}/history"
+    body = client.get(url, params={"near": "10827 Berlin"}).json()
+    assert body["near"]["name"] == "Berlin"
+    assert [point["price"] for point in body["points"]] == ["2.99"]

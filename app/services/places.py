@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from statistics import median
 
@@ -27,13 +28,14 @@ class SeveralPlaces(Exception):
 
 
 def find_center(db: Session, search: str) -> Center:
-    """Finds a postcode or city.
+    """Finds a postcode or city. "10827 Berlin" works too, the postcode decides.
 
     Many towns share a name. The one with most postcodes wins if it is clearly the
     biggest, so "Halle" is Halle (Saale). Otherwise the user has to choose.
     """
-    if search.isdecimal():
-        matches = Place.postcode == search
+    postcode = re.match(r"[0-9]{5}\b", search)
+    if postcode:
+        matches = Place.postcode == postcode[0]
     else:
         name = func.lower(Place.name)
         wanted = func.lower(search)
@@ -45,7 +47,7 @@ def find_center(db: Session, search: str) -> Center:
     if not places:
         raise UnknownPlace
 
-    if not search.isdecimal():
+    if not postcode:
         districts: dict[str, list[Place]] = {}
         for place in places:
             districts.setdefault(place.district, []).append(place)

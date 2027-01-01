@@ -51,6 +51,10 @@ class Login(BaseModel):
     password: str = Field(max_length=128)
 
 
+class DeleteAccount(BaseModel):
+    password: str = Field(max_length=128)
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -155,6 +159,11 @@ class ReceiptOut(BaseModel):
     items: list[ItemOut]
 
 
+class Location(BaseModel):
+    name: str
+    district: str
+
+
 class HistoryPoint(BaseModel):
     date: dt.date
     shop: ShopOut
@@ -163,12 +172,8 @@ class HistoryPoint(BaseModel):
 
 class PriceHistory(BaseModel):
     product: ProductOut
+    near: Location | None
     points: list[HistoryPoint]
-
-
-class Location(BaseModel):
-    name: str
-    district: str
 
 
 class Offer(BaseModel):
@@ -181,6 +186,6 @@ class Offer(BaseModel):
     date: dt.date
 
 
-class CheapestShops(BaseModel):
+class Offers(BaseModel):
     near: Location | None
     offers: list[Offer]

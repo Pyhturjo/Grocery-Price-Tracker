@@ -3,8 +3,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.database import Db
 from app.models import User
-from app.schemas import Login, Signup, Token, UserOut
-from app.services.auth import authenticate, create_token, hash_password
+from app.schemas import DeleteAccount, Login, Signup, Token, UserOut
+from app.services.auth import CurrentUser, authenticate, create_token, hash_password
 
 router = APIRouter(tags=["account"])
 
@@ -26,3 +26,17 @@ def login(data: Login, db: Db):
     if user is None:
         raise HTTPException(401, "Wrong email or password")
     return Token(access_token=create_token(user))
+
+
+@router.get("/account", response_model=UserOut)
+def account(user: CurrentUser):
+    return user
+
+
+@router.post("/account/delete", status_code=204)
+def delete_account(data: DeleteAccount, db: Db, user: CurrentUser):
+    """Deletes the user with all their receipts and the prices on them."""
+    if authenticate(db, user.email, data.password) is None:
+        raise HTTPException(403, "Wrong password")
+    db.delete(user)
+    db.commit()

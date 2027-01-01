@@ -57,3 +57,36 @@ def test_expired_and_forged_tokens_are_refused(client):
     for token in (expired, forged, "nonsense"):
         headers = {"Authorization": f"Bearer {token}"}
         assert client.get("/receipts", headers=headers).status_code == 401
+
+
+def test_too_many_failed_logins(client):
+    client.post("/signup", json=ACCOUNT)
+    wrong = ACCOUNT | {"password": "not the password"}
+    for _ in range(10):
+        assert client.post("/login", json=wrong).status_code == 401
+    assert client.post("/login", json=ACCOUNT).status_code == 429
+
+
+def test_delete_account_with_its_receipts(anna, ben, receipt):
+    anna.post("/receipts", json=receipt).raise_for_status()
+    ben.post("/receipts", json=receipt).raise_for_status()
+
+    refused = anna.post("/account/delete", json={"password": "not the password"})
+    assert refused.status_code == 403
+    assert anna.get("/account").json()["email"] == "anna@example.com"
+
+    password = {"password": ACCOUNT["password"]}
+    assert anna.post("/account/delete", json=password).status_code == 204
+    assert anna.get("/account").status_code == 401
+    assert anna.post("/login", json=ACCOUNT).status_code == 401
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM receipts")) == 1
+    assert len(ben.get("/receipts").json()) == 1
+
+
+def test_database_address_from_a_host_gets_the_driver():
+    settings_with = type(settings)(
+        database_url="postgresql://user:secret@host/db?sslmode=require",
+        secret_key="x" * 32,
+    )
+    assert settings_with.database_url.startswith("postgresql+psycopg://user:")
