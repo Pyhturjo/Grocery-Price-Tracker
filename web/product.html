@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Grocery Price Tracker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/product.js"></script>
+</head>
+<body>
+<main class="width">
+  <form id="search-form" class="search">
+    <label><span data-t="product">Product</span>
+      <input id="search" type="search" maxlength="100" data-hint="productExample"></label>
+    <label><span data-t="place">Postcode or city</span>
+      <input id="near" maxlength="100" autocomplete="postal-code" data-hint="placeExample"></label>
+    <button class="button main" type="submit" data-t="search">Search</button>
+    <div id="distances" class="distance" hidden></div>
+  </form>
+  <div id="message" role="status" hidden></div>
+
+  <div id="product" hidden>
+    <a id="all" class="button" href="./" data-t="allProducts">All products</a>
+    <h1 id="name"></h1>
+    <p id="where" class="muted"></p>
+    <p id="no-offers" hidden></p>
+    <table id="offers">
+      <thead><tr id="heads"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <section id="history">
+      <h2 id="history-title"></h2>
+      <svg id="chart" class="chart" role="img" tabindex="0"></svg>
+      <p id="picked" class="muted"></p>
+      <details>
+        <summary data-t="showTable">Show as table</summary>
+        <table><tbody id="points"></tbody></table>
+      </details>
+    </section>
+    <p class="muted" data-t="priceNote"></p>
+  </div>
+</main>
+</body>
+</html>

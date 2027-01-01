@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="robots" content="noindex">
+  <title>Grocery Price Tracker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+<main class="width">
+  <h1 data-t="login">Log in</h1>
+  <p id="first" hidden data-t="loginFirst">Please log in first.</p>
+  <form id="login-form" class="form narrow">
+    <label><span data-t="email">Email</span>
+      <input id="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label><span data-t="password">Password</span>
+      <input id="password" type="password" autocomplete="current-password" maxlength="128" required>
+    </label>
+    <button id="send" class="button main" type="submit" data-t="login">Log in</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+  <p><span data-t="noAccount"></span>
+    <a id="other" href="signup.html" data-t="signup"></a></p>
+</main>
+</body>
+</html>

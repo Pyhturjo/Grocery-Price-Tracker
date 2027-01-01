@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="robots" content="noindex">
+  <title>Grocery Price Tracker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/receipts.js"></script>
+</head>
+<body>
+<main class="width">
+  <h1 data-t="myReceipts">My receipts</h1>
+  <p id="message" class="error" role="alert" hidden></p>
+  <table><tbody id="rows"></tbody></table>
+  <div id="empty" hidden>
+    <p data-t="noReceipts">You haven't added a receipt yet.</p>
+    <a class="button main" href="receipt.html" data-t="beFirst">Add a receipt</a>
+  </div>
+  <p><button id="more" class="button" type="button" data-t="more" hidden>Show more</button></p>
+</main>
+</body>
+</html>

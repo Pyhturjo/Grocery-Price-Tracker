@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="robots" content="noindex">
+  <title>Grocery Price Tracker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/account.js"></script>
+</head>
+<body>
+<main class="width">
+  <h1 data-t="account">Account</h1>
+  <p id="email"></p>
+  <button id="logout" class="button" type="button" data-t="logout">Log out</button>
+  <h2 data-t="deleteAccount">Delete account</h2>
+  <p class="text" data-t="deleteAccountNote"></p>
+  <form id="delete-form" class="form narrow">
+    <label><span data-t="password">Password</span>
+      <input id="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <button class="button" type="submit" data-t="deleteAccount">Delete account</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+</main>
+</body>
+</html>

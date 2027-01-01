@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="robots" content="noindex">
+  <title>Grocery Price Tracker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/receipt.js"></script>
+</head>
+<body>
+<main class="width">
+  <h1 id="title" data-t="addReceipt">Add receipt</h1>
+  <p class="muted text" data-t="receiptNote"></p>
+  <p id="load-error" class="error" role="alert"></p>
+  <form id="receipt-form" class="form" novalidate>
+    <div class="columns">
+      <label class="wide"><span data-t="shopName">Shop name</span>
+        <input id="shop-name" maxlength="100"></label>
+      <label class="wide"><span data-t="street">Street and number</span>
+        <input id="shop-street" maxlength="150" data-hint="optional"></label>
+      <label><span data-t="postcode">Postcode</span>
+        <input id="shop-postcode" inputmode="numeric" maxlength="5"></label>
+      <label><span data-t="city">City</span>
+        <input id="shop-city" maxlength="100"></label>
+      <label><span data-t="date">Date</span>
+        <input id="date" type="date"></label>
+    </div>
+
+    <h2 data-t="items">Items</h2>
+    <p class="muted text" data-t="weighed"></p>
+    <div id="items" class="form"></div>
+    <button id="add-item" class="button" type="button" data-t="addItem">Add another item</button>
+
+    <div class="narrow">
+      <label><span data-t="total">Total on the receipt (€)</span>
+        <input id="total" inputmode="text" maxlength="10"></label>
+    </div>
+    <p id="sum" class="muted"></p>
+    <p id="error" class="error" role="alert"></p>
+    <button id="save" class="button main" type="submit" data-t="save">Save receipt</button>
+  </form>
+
+  <datalist id="known-products"></datalist>
+  <template id="item">
+    <fieldset class="item columns">
+      <label><span data-t="kind">Type</span>
+        <select name="kind">
+          <option value="product" data-t="kindProduct">Product</option>
+          <option value="discount" data-t="kindDiscount">Discount</option>
+          <option value="deposit" data-t="kindDeposit">Deposit</option>
+          <option value="deposit_return" data-t="kindDepositReturn">Returned bottles</option>
+          <option value="item_return" data-t="kindItemReturn">Returned item</option>
+        </select></label>
+      <label class="product-field"><span data-t="product">Product</span>
+        <input name="name" maxlength="150" list="known-products" autocomplete="off"></label>
+      <label class="product-field"><span data-t="brand">Brand</span>
+        <input name="brand" maxlength="100" data-hint="optional"></label>
+      <label class="product-field"><span data-t="size">Pack size</span>
+        <input name="size" inputmode="decimal" maxlength="9"></label>
+      <label class="product-field"><span data-t="unit">Unit</span>
+        <select name="unit">
+          <option>g</option>
+          <option>kg</option>
+          <option>ml</option>
+          <option>l</option>
+          <option value="piece" data-t="piece">piece</option>
+        </select></label>
+      <label><span data-t="packPrice">Price for one (€)</span>
+        <input name="price" inputmode="decimal" maxlength="8"></label>
+      <label><span data-t="quantity">Quantity</span>
+        <input name="quantity" inputmode="decimal" maxlength="9" value="1"></label>
+      <button class="button remove" type="button" data-t="remove">Remove</button>
+    </fieldset>
+  </template>
+</main>
+</body>
+</html>
