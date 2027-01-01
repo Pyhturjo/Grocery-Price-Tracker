@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://grocery:grocery@db/grocery
+      SECRET_KEY: only-for-your-own-computer-not-for-the-live-site
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: grocery
+      POSTGRES_PASSWORD: grocery
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready --username grocery
+      interval: 2s
+      retries: 15
+
+volumes:
+  data:
