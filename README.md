@@ -75,7 +75,7 @@ The free plans of three services are enough to start:
 
 1. **Neon** for the database. Create a project in Frankfurt and copy the connection string.
 2. **Render** for the server. Create a Blueprint from this repository and paste the connection string as `DATABASE_URL`.
-3. **Netlify** for the web pages. First put your Render address into `netlify.toml`, then import this repository.
+3. **Netlify** for the web pages. Put your own Render address into `netlify.toml`, then import this repository.
 
 Render's free server sleeps after 15 quiet minutes, so the first visit after a break takes about a minute.
 
