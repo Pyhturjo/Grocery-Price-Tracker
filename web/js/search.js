@@ -88,19 +88,15 @@ export function showError(error) {
   }
 }
 
-// Shows what goes on while fetch runs. The free server needs a minute after a break.
+// Shows that something happens while fetch runs.
 // Returns null if it failed or a newer search has started.
 let newest = 0;
 
 export async function loading(fetch) {
   const box = $("message");
   const mine = ++newest;
-  const say = (key) => {
-    box.hidden = false;
-    box.replaceChildren(make("p", { className: "muted" }, t(key)));
-  };
-  say("loading");
-  const timer = setTimeout(() => mine === newest && say("slow"), 4000);
+  box.hidden = false;
+  box.replaceChildren(make("p", { className: "muted" }, t("loading")));
   try {
     const result = await fetch();
     if (mine !== newest) return null;
@@ -109,8 +105,6 @@ export async function loading(fetch) {
   } catch (error) {
     if (mine === newest) showError(error);
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 

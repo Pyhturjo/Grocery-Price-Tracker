@@ -57,6 +57,8 @@ table + .muted, div + .muted, details + .muted { margin-top: 20px; }
 .footer .width { padding-block: 20px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .footer a { color: inherit; }
 
+.notice { margin: 0; padding: 10px 20px; text-align: center; background: var(--soft); border-bottom: 1px solid var(--line); }
+
 /* Buttons and fields */
 button, input, select { font: inherit; }
 button { cursor: pointer; }

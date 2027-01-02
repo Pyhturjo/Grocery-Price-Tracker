@@ -4,7 +4,9 @@ import { isGerman, onLanguage, startPage, switchLanguage, t } from "./text.js";
 
 const header = make("header", { className: "header" });
 const footer = make("footer", { className: "footer" });
-document.body.prepend(header);
+const notice = make("p", { className: "notice", role: "status", hidden: true });
+document.body.prepend(header, notice);
+document.addEventListener("server", ({ detail }) => (notice.hidden = !detail.starting));
 document.body.append(footer);
 startPage();
 
@@ -31,6 +33,7 @@ onLanguage(() => {
       language,
     ),
   );
+  notice.textContent = t("slow");
   footer.replaceChildren(
     make(
       "div",
